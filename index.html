@@ -67,7 +67,7 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
 <main id="v"></main>
 <div id="toast" role="status"></div>
 <div id="tb" role="timer" aria-live="polite"><div id="tt">3:00</div><div id="tl">Descanso</div><button data-t="-15" aria-label="Restar 15 segundos">−15</button><button data-t="15" aria-label="Sumar 15 segundos">+15</button><button data-t="x">Listo</button></div>
-<input type="file" id="fi" accept="application/json,.json" hidden>
+<input type="file" id="fi" accept="application/json,.json,text/plain,.txt" hidden>
 <script>
 {
 const DAYS=[['lunes','Lun'],['martes','Mar'],['miercoles','Mié'],['jueves','Jue'],['viernes','Vie'],['sabado','Sáb'],['domingo','Dom']];
@@ -315,7 +315,9 @@ V.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return
  else if(b.id==='svr')saveRut();
  else if(d.gopaste){view='hoy';day=rday;paste={txt:''};draft=null;render();scrollTo(0,0)}
  else if(b.id==='exp'){const a=document.createElement('a');a.href=URL.createObjectURL(fileOf());a.download=fileOf().name;document.body.appendChild(a);a.click();a.remove();toast('Copia descargada')}
- else if(b.id==='share'){const f=fileOf();if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:'Registro de cargas'}).catch(()=>{});else toast('Este teléfono no permite compartir archivos. Usá Descargar copia.')}
+ else if(b.id==='share'){const f=new File([backup()],'registro-cargas-'+today()+'.txt',{type:'text/plain'});
+  if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:'Copia de Registro de cargas'}).catch(e=>{if(e&&e.name!=='AbortError')toast('No se pudo compartir. Usá Descargar copia.')});
+  else toast('Este teléfono no permite compartir archivos. Usá Descargar copia.')}
  else if(b.id==='imp')$('#fi').click();
  else if(b.id==='impok'){R=imp.R;R.days=R.days||{};S=imp.S||{};imp=null;persist();toast('Copia importada');view='hoy';day=dk(date);render()}
  else if(b.id==='impno'){imp=null;render()}});
